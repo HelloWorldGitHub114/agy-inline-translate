@@ -1,6 +1,6 @@
 {
   "name": "agy-inline-translate",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "Inline real-time translator for Google Antigravity Desktop thinking traces, step plans, live focus status, new conversation titles, and Swarm boards.",

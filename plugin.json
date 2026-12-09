@@ -3,7 +3,7 @@
   "name": "agy-inline-translate",
   "displayName": "AGY 原地实时翻译 · 思考与过程",
   "description": "在桌面端原地实时翻译 AI 思考过程、步骤计划、实时状态、对话标题与蜂群看板；零上下文 Token 占用，支持免 Key 翻译接口与大模型接口分流，不改动代码与命令输出。Inline real-time translator for Antigravity Desktop thinking blocks, step plans, live focus status, new conversation titles, and Swarm boards.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": {
     "name": "HelloWorldGitHub114",
     "url": "https://github.com/HelloWorldGitHub114"

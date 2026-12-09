@@ -2,6 +2,11 @@
 
 All notable changes to **agy-inline-translate** are documented in this file.
 
+## [1.0.1] - 2026-12-09
+
+### Added
+- **Auto-localized Aux Pane UI (zh-CN / en)**: Automatically adapts all panel labels, channel tabs, status indicators, toasts, and empty states to the user's locale (`navigator.language`, overridable via `?lang=en|zh`), and matches in-page double-click tooltip language to the selected target language.
+
 ## [1.0.0] - 2026-12-09
 
 ### Added
