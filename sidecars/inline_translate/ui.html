@@ -594,8 +594,8 @@
     <div class="brand">
       <img class="brand-logo" src="/logo.svg" alt="" />
       <div class="brand-text">
-        <h1>AGY 原地实时翻译</h1>
-        <div class="sub">思考 · 步骤 · 状态 · 标题 · 蜂群</div>
+        <h1 data-i18n="brandTitle">AGY 原地实时翻译</h1>
+        <div class="sub" data-i18n="brandSub">思考 · 步骤 · 状态 · 标题 · 蜂群</div>
       </div>
     </div>
     <button id="cdpPill" type="button" class="status-pill" title="点击重新扫描本机 CDP 端口">
@@ -607,11 +607,11 @@
   <nav class="tabs" role="tablist">
     <button class="tab-btn active" data-tab="config" type="button">
       <svg class="ic"><use href="#i-sliders"/></svg>
-      <span>配置</span>
+      <span data-i18n="tabConfig">配置</span>
     </button>
     <button class="tab-btn" data-tab="logs" type="button">
       <svg class="ic"><use href="#i-log"/></svg>
-      <span>翻译日志</span>
+      <span data-i18n="tabLogs">翻译日志</span>
     </button>
   </nav>
 
@@ -619,10 +619,10 @@
   <div id="cdpBanner" class="banner">
     <div class="banner-row">
       <div>
-        <div class="banner-title">尚未检测到桌面端 CDP 调试端口</div>
+        <div class="banner-title" data-i18n="cdpBannerTitle">尚未检测到桌面端 CDP 调试端口</div>
         <div id="cdpBannerMsg">原地注入主界面需要客户端开启本地 CDP 端口。若已安装 AGY CDP Keeper 请确认其已生效，或在下方高级设置中填写端口。</div>
       </div>
-      <button id="btnReconnect" class="btn ghost" type="button">重连</button>
+      <button id="btnReconnect" class="btn ghost" type="button" data-i18n="btnReconnect">重连</button>
     </div>
   </div>
 
@@ -630,14 +630,14 @@
   <main id="viewConfig">
     <section class="section">
       <div class="section-head">
-        <h2 class="section-title">语言与翻译范围</h2>
-        <span class="section-hint">除标题外均不改原始数据</span>
+        <h2 class="section-title" data-i18n="secScope">语言与翻译范围</h2>
+        <span class="section-hint" data-i18n="secScopeHint">除标题外均不改原始数据</span>
       </div>
 
       <div class="inline-setting-row">
         <div class="toggle-info">
-          <div class="toggle-label">目标翻译语言</div>
-          <div class="toggle-desc">切换语言后会自动刷新当前界面译文。</div>
+          <div class="toggle-label" data-i18n="targetLangLabel">目标翻译语言</div>
+          <div class="toggle-desc" data-i18n="targetLangDesc">切换语言后会自动刷新当前界面译文。</div>
         </div>
         <select id="targetLang" class="select" aria-label="目标翻译语言"></select>
       </div>
@@ -646,50 +646,50 @@
         <div class="toggle-row">
           <div class="toggle-info">
             <div class="toggle-label">
-              <span>自动翻译新对话标题</span>
-              <span id="smartTitleHint" class="mini-tag hidden">已装 Smart Title</span>
+              <span data-i18n="tgTitleLabel">自动翻译新对话标题</span>
+              <span id="smartTitleHint" class="mini-tag hidden" data-i18n="smartTitleHint">已装 Smart Title</span>
             </div>
-            <div class="toggle-desc">直接更新开启后新建的英文标题（关闭插件后已翻译标题仍保留），手改后自动锁定。</div>
+            <div class="toggle-desc" data-i18n="tgTitleDesc">直接更新开启后新建的英文标题（关闭插件后已翻译标题仍保留），手改后自动锁定。</div>
           </div>
           <label class="switch"><input id="tgTitle" type="checkbox" /><span class="slider"></span></label>
         </div>
 
         <div class="toggle-row">
           <div class="toggle-info">
-            <div class="toggle-label">步骤计划实时翻译</div>
-            <div class="toggle-desc">原地翻译对话视图中的英文步骤计划列表与折叠胶囊。</div>
+            <div class="toggle-label" data-i18n="tgStepPlanLabel">步骤计划实时翻译</div>
+            <div class="toggle-desc" data-i18n="tgStepPlanDesc">原地翻译对话视图中的英文步骤计划列表项。</div>
           </div>
           <label class="switch"><input id="tgStepPlan" type="checkbox" /><span class="slider"></span></label>
         </div>
 
         <div class="toggle-row">
           <div class="toggle-info">
-            <div class="toggle-label">实时焦点 / 执行状态翻译</div>
-            <div class="toggle-desc">实时翻译 Agent 当前运行的英文活动状态文案。</div>
+            <div class="toggle-label" data-i18n="tgFocusLabel">实时焦点 / 执行状态翻译</div>
+            <div class="toggle-desc" data-i18n="tgFocusDesc">实时翻译 Agent 当前运行的英文活动状态文案。</div>
           </div>
           <label class="switch"><input id="tgFocus" type="checkbox" /><span class="slider"></span></label>
         </div>
 
         <div class="toggle-row">
           <div class="toggle-info">
-            <div class="toggle-label">思考过程与工具标题实时翻译</div>
-            <div class="toggle-desc">翻译思考内容、思考栏标题与步骤/工具折叠标题；双击切换原文/译文，代码与命令输出永不翻译。</div>
+            <div class="toggle-label" data-i18n="tgThoughtLabel">思考过程与工具标题实时翻译</div>
+            <div class="toggle-desc" data-i18n="tgThoughtDesc">翻译思考正文与 AI 动态工具摘要；双击切换原文/译文，代码与命令输出永不翻译。</div>
           </div>
           <label class="switch"><input id="tgThought" type="checkbox" /><span class="slider"></span></label>
         </div>
 
         <div id="rowPretranslate" class="toggle-row sub-row">
           <div class="toggle-info">
-            <div class="toggle-label">思考折叠时也在后台预翻译</div>
-            <div class="toggle-desc">后台提前翻译当前对话的思考段落写入缓存，点开瞬间出中文；使用付费大模型时可按需关闭。</div>
+            <div class="toggle-label" data-i18n="tgThoughtPreLabel">思考折叠时也在后台预翻译</div>
+            <div class="toggle-desc" data-i18n="tgThoughtPreDesc">后台提前翻译当前对话的思考段落写入缓存，点开瞬间出中文；使用付费大模型时可按需关闭。</div>
           </div>
           <label class="switch"><input id="tgThoughtPre" type="checkbox" /><span class="slider"></span></label>
         </div>
 
         <div class="toggle-row">
           <div class="toggle-info">
-            <div class="toggle-label">蜂群看板实时翻译</div>
-            <div class="toggle-desc">打开 Swarm 蜂群面板时原地翻译标题、目标、概览与协作板消息（原始 JSON 除外）。</div>
+            <div class="toggle-label" data-i18n="tgSwarmLabel">蜂群看板实时翻译</div>
+            <div class="toggle-desc" data-i18n="tgSwarmDesc">打开 Swarm 蜂群面板时原地翻译标题、目标、概览与协作板消息（原始 JSON 除外）。</div>
           </div>
           <label class="switch"><input id="tgSwarm" type="checkbox" /><span class="slider"></span></label>
         </div>
@@ -698,8 +698,8 @@
 
     <section class="section">
       <div class="section-head">
-        <h2 class="section-title">翻译接口与大模型配置</h2>
-        <span class="section-hint">各模块默认跟随主引擎</span>
+        <h2 class="section-title" data-i18n="secEngine">翻译接口与大模型配置</h2>
+        <span class="section-hint" data-i18n="secEngineHint">各模块默认跟随主引擎</span>
       </div>
 
       <div id="channelBar" class="channel-bar" role="tablist"></div>
@@ -714,7 +714,7 @@
       </div>
 
       <div id="presetsWrap" class="field hidden">
-        <div class="field-label"><span>常用预设</span></div>
+        <div class="field-label"><span data-i18n="presetsLabel">常用预设</span></div>
         <div id="presetChips" class="chips"></div>
       </div>
 
@@ -730,15 +730,15 @@
         </label>
         <div class="input-row">
           <input id="apiKeyInput" class="input mono" type="password" autocomplete="off" placeholder="输入新的 API Key（留空保持已存密钥）" />
-          <button id="btnClearKey" class="btn ghost hidden" type="button">清除</button>
+          <button id="btnClearKey" class="btn ghost hidden" type="button" data-i18n="btnClear">清除</button>
         </div>
         <div id="apiKeyHint" class="help-text">密钥按服务商与域名隔离保存，切换地址时绝不跨站复用。</div>
       </div>
 
       <div id="modelWrap" class="field hidden">
         <label class="field-label" for="modelInput">
-          <span>模型 ID</span>
-          <button id="btnFetchModels" class="btn ghost hidden" type="button">获取可用模型</button>
+          <span data-i18n="modelIdLabel">模型 ID</span>
+          <button id="btnFetchModels" class="btn ghost hidden" type="button" data-i18n="btnFetchModels">获取可用模型</button>
         </label>
         <input id="modelInput" class="input mono" type="text" placeholder="例如 deepseek-chat" />
         <div id="modelChips" class="chips hidden"></div>
@@ -747,11 +747,11 @@
       <div class="btn-row">
         <button id="btnSave" class="btn primary" type="button">
           <svg class="ic"><use href="#i-check"/></svg>
-          <span>保存配置</span>
+          <span data-i18n="btnSave">保存配置</span>
         </button>
         <button id="btnTest" class="btn" type="button">
           <svg class="ic"><use href="#i-zap"/></svg>
-          <span>立即测试</span>
+          <span data-i18n="btnTest">立即测试</span>
         </button>
       </div>
 
@@ -763,31 +763,31 @@
 
     <details class="adv">
       <summary>
-        <span>网络代理、CDP 端口与缓存</span>
+        <span data-i18n="advTitle">网络代理、CDP 端口与缓存</span>
         <span id="cacheCountBadge" class="section-hint" style="font-variant-numeric:tabular-nums;"></span>
       </summary>
       <div class="adv-body">
         <div class="field">
-          <label class="field-label" for="proxyModeSelect"><span>网络代理模式</span></label>
+          <label class="field-label" for="proxyModeSelect"><span data-i18n="proxyModeLabel">网络代理模式</span></label>
           <select id="proxyModeSelect" class="select">
-            <option value="auto">自动（遵循系统代理与环境变量，推荐）</option>
-            <option value="direct">直连（跳过所有代理）</option>
-            <option value="custom">自定义代理地址</option>
+            <option value="auto" data-i18n="proxyAuto">自动（遵循系统代理与环境变量，推荐）</option>
+            <option value="direct" data-i18n="proxyDirect">直连（跳过所有代理）</option>
+            <option value="custom" data-i18n="proxyCustom">自定义代理地址</option>
           </select>
         </div>
         <div id="proxyUrlWrap" class="field hidden">
-          <label class="field-label" for="proxyUrlInput"><span>自定义代理地址</span></label>
+          <label class="field-label" for="proxyUrlInput"><span data-i18n="proxyUrlLabel">自定义代理地址</span></label>
           <input id="proxyUrlInput" class="input mono" type="text" placeholder="http://127.0.0.1:7897" />
         </div>
         <div class="field">
-          <label class="field-label" for="cdpPortInput"><span>手动指定 CDP 端口（留空则自动探测）</span></label>
+          <label class="field-label" for="cdpPortInput"><span data-i18n="cdpPortLabel">手动指定 CDP 端口（留空则自动探测）</span></label>
           <input id="cdpPortInput" class="input mono" type="number" min="0" max="65535" placeholder="自动探测 DevToolsActivePort / 9222" />
         </div>
         <div class="btn-row" style="margin-top:8px;">
-          <button id="btnSaveAdv" class="btn" type="button">保存高级项</button>
+          <button id="btnSaveAdv" class="btn" type="button" data-i18n="btnSaveAdv">保存高级项</button>
           <button id="btnClearCache" class="btn ghost" type="button">
             <svg class="ic"><use href="#i-trash"/></svg>
-            <span>清空翻译缓存</span>
+            <span data-i18n="btnClearCache">清空翻译缓存</span>
           </button>
         </div>
       </div>
@@ -798,18 +798,18 @@
   <main id="viewLogs" class="hidden">
     <div class="log-toolbar">
       <select id="logModuleFilter" class="select">
-        <option value="">全部模块</option>
-        <option value="thought">思考过程</option>
-        <option value="step_plan">步骤计划</option>
-        <option value="focus">实时焦点</option>
-        <option value="tool_title">工具标题</option>
-        <option value="title">对话标题</option>
-        <option value="swarm">蜂群看板</option>
+        <option value="" data-i18n="filterAllModules">全部模块</option>
+        <option value="thought" data-i18n="kindThought">思考过程</option>
+        <option value="step_plan" data-i18n="kindStepPlan">步骤计划</option>
+        <option value="focus" data-i18n="kindFocus">实时焦点</option>
+        <option value="tool_title" data-i18n="kindToolTitle">工具标题</option>
+        <option value="title" data-i18n="kindTitle">对话标题</option>
+        <option value="swarm" data-i18n="kindSwarm">蜂群看板</option>
       </select>
       <select id="logStatusFilter" class="select">
-        <option value="">全部状态</option>
-        <option value="ok">成功</option>
-        <option value="error">报错</option>
+        <option value="" data-i18n="filterAllStatus">全部状态</option>
+        <option value="ok" data-i18n="statusOk">成功</option>
+        <option value="error" data-i18n="statusErr">报错</option>
       </select>
       <button id="btnRefreshLogs" class="btn" type="button" title="刷新日志">
         <svg class="ic"><use href="#i-refresh"/></svg>
@@ -827,14 +827,196 @@
     (() => {
       const qs = new URLSearchParams(window.location.search);
       const UI_TOKEN = qs.get('token') || '';
+      const langParam = (qs.get('lang') || '').toLowerCase();
+      const IS_ZH = langParam
+        ? langParam.startsWith('zh')
+        : String(navigator.language || 'zh-CN').toLowerCase().startsWith('zh');
 
-      const CHANNELS = [
+      const T = IS_ZH ? {
+        brandTitle: 'AGY 原地实时翻译',
+        brandSub: '思考 · 步骤 · 状态 · 标题 · 蜂群',
+        tabConfig: '配置',
+        tabLogs: '翻译日志',
+        cdpBannerTitle: '尚未检测到桌面端 CDP 调试端口',
+        btnReconnect: '重连',
+        secScope: '语言与翻译范围',
+        secScopeHint: '除标题外均不改原始数据',
+        targetLangLabel: '目标翻译语言',
+        targetLangDesc: '切换语言后会自动刷新当前界面译文。',
+        tgTitleLabel: '自动翻译新对话标题',
+        smartTitleHint: '已装 Smart Title',
+        tgTitleDesc: '直接更新开启后新建的英文标题（关闭插件后已翻译标题仍保留），手改后自动锁定。',
+        tgStepPlanLabel: '步骤计划实时翻译',
+        tgStepPlanDesc: '原地翻译对话视图中的英文步骤计划列表项。',
+        tgFocusLabel: '实时焦点 / 执行状态翻译',
+        tgFocusDesc: '实时翻译 Agent 当前运行的英文活动状态文案。',
+        tgThoughtLabel: '思考过程与工具标题实时翻译',
+        tgThoughtDesc: '翻译思考正文与 AI 动态工具摘要；双击切换原文/译文，代码与命令输出永不翻译。',
+        tgThoughtPreLabel: '思考折叠时也在后台预翻译',
+        tgThoughtPreDesc: '后台提前翻译当前对话的思考段落写入缓存，点开瞬间出中文；使用付费大模型时可按需关闭。',
+        tgSwarmLabel: '蜂群看板实时翻译',
+        tgSwarmDesc: '打开 Swarm 蜂群面板时原地翻译标题、目标、概览与协作板消息（原始 JSON 除外）。',
+        secEngine: '翻译接口与大模型配置',
+        secEngineHint: '各模块默认跟随主引擎',
+        presetsLabel: '常用预设',
+        btnClear: '清除',
+        modelIdLabel: '模型 ID',
+        btnFetchModels: '获取可用模型',
+        fetching: '拉取中...',
+        btnSave: '保存配置',
+        btnTest: '立即测试',
+        advTitle: '网络代理、CDP 端口与缓存',
+        proxyModeLabel: '网络代理模式',
+        proxyAuto: '自动（遵循系统代理与环境变量，推荐）',
+        proxyDirect: '直连（跳过所有代理）',
+        proxyCustom: '自定义代理地址',
+        proxyUrlLabel: '自定义代理地址',
+        cdpPortLabel: '手动指定 CDP 端口（留空则自动探测）',
+        btnSaveAdv: '保存高级项',
+        btnClearCache: '清空翻译缓存',
+        filterAllModules: '全部模块',
+        filterAllStatus: '全部状态',
+        statusOk: '成功',
+        statusErr: '报错',
+        kindThought: '思考过程',
+        kindStepPlan: '步骤计划',
+        kindFocus: '实时焦点',
+        kindToolTitle: '工具标题',
+        kindTitle: '对话标题',
+        kindSwarm: '蜂群看板',
+        cdpConnectedPrefix: 'CDP 已连 · ',
+        cdpDesktop: (n) => `主窗 ${n}`,
+        cdpSwarm: (n) => `蜂群 ${n}`,
+        cdpDisconnected: 'CDP 未连接',
+        cdpFallbackMsg: '未检测到桌面端调试端口。请开启 AGY CDP Keeper 或以 --remote-debugging-port=9222 启动客户端。',
+        inheritOpt: '跟随主引擎（默认）',
+        groupTrans: '传统翻译接口（快且省）',
+        groupLlm: '大模型接口（语境与术语更地道）',
+        followPrefix: '当前跟随主引擎：',
+        ready: '已就绪',
+        primaryNotReady: '主引擎未就绪',
+        pending: '待配置',
+        unsaved: '未保存',
+        keySaved: (m) => `已存 ${m}`,
+        keyClearing: '保存后清除',
+        keyUnset: '未保存',
+        keyOptional: '可选',
+        keyPlaceholder: '输入新的 API Key（留空保持已存密钥）',
+        keyHintBase: '密钥按服务商与域名隔离保存，切换地址时绝不跨站复用。',
+        cacheBadge: (n) => `已缓存 ${n} 条`,
+        toastApplied: '已即时生效',
+        toastSaved: '配置已保存并同步',
+        toastCacheCleared: '已清空本地与页面缓存',
+        toastLogsCleared: '日志已清空',
+        testing: '正在测试翻译连接...',
+        testPass: (ms) => `测试通过 · 耗时 ${ms}ms`,
+        testFail: (ms) => `测试失败 · ${ms}ms`,
+        emptyLogs: '暂无翻译记录。在桌面端触发步骤、思考或蜂群后会自动记录耗时与对照样本。',
+      } : {
+        brandTitle: 'AGY Inline Translate',
+        brandSub: 'Thinking · Steps · Focus · Titles · Swarm',
+        tabConfig: 'Settings',
+        tabLogs: 'Logs',
+        cdpBannerTitle: 'Desktop CDP Port Not Detected',
+        btnReconnect: 'Reconnect',
+        secScope: 'Language & Translation Scope',
+        secScopeHint: 'Display-only except new titles',
+        targetLangLabel: 'Target Language',
+        targetLangDesc: 'Automatically refreshes visible translations after switching.',
+        tgTitleLabel: 'Auto-translate new conversation titles',
+        smartTitleHint: 'Smart Title active',
+        tgTitleDesc: 'Updates newly created English titles via ConversationService (persisted after disabling); manual edits stay locked.',
+        tgStepPlanLabel: 'Live Step Plan translation',
+        tgStepPlanDesc: 'Translates English checklist step items in place.',
+        tgFocusLabel: 'Live Focus / status translation',
+        tgFocusDesc: 'Translates live agent activity status text in place.',
+        tgThoughtLabel: 'Thinking & dynamic tool title translation',
+        tgThoughtDesc: 'Translates thinking blocks and dynamic tool summaries; double-click to toggle original. Code & command outputs are never touched.',
+        tgThoughtPreLabel: 'Pre-translate collapsed thinking in background',
+        tgThoughtPreDesc: 'Warms the shared cache for the active session while collapsed so expanding renders immediately. Disable if using a paid LLM.',
+        tgSwarmLabel: 'Swarm board live translation',
+        tgSwarmDesc: 'Translates Swarm titles, goals, overview, member status, and board posts (excludes raw JSON).',
+        secEngine: 'Translation & LLM Engines',
+        secEngineHint: 'Modules inherit primary by default',
+        presetsLabel: 'Quick Presets',
+        btnClear: 'Clear',
+        modelIdLabel: 'Model ID',
+        btnFetchModels: 'Fetch Models',
+        fetching: 'Fetching...',
+        btnSave: 'Save Settings',
+        btnTest: 'Test Now',
+        advTitle: 'Proxy, CDP Port & Cache',
+        proxyModeLabel: 'Proxy Mode',
+        proxyAuto: 'Auto (follow system proxy & env vars)',
+        proxyDirect: 'Direct (bypass all proxies)',
+        proxyCustom: 'Custom Proxy URL',
+        proxyUrlLabel: 'Custom Proxy URL',
+        cdpPortLabel: 'Manual CDP Port (blank = auto-detect)',
+        btnSaveAdv: 'Save Advanced',
+        btnClearCache: 'Clear Cache',
+        filterAllModules: 'All Modules',
+        filterAllStatus: 'All Status',
+        statusOk: 'OK',
+        statusErr: 'Errors',
+        kindThought: 'Thinking',
+        kindStepPlan: 'Step Plan',
+        kindFocus: 'Live Focus',
+        kindToolTitle: 'Tool Title',
+        kindTitle: 'Title',
+        kindSwarm: 'Swarm',
+        cdpConnectedPrefix: 'CDP · ',
+        cdpDesktop: (n) => `Window ${n}`,
+        cdpSwarm: (n) => `Swarm ${n}`,
+        cdpDisconnected: 'CDP Offline',
+        cdpFallbackMsg: 'No local CDP debugging port found. Enable AGY CDP Keeper or start Antigravity with --remote-debugging-port=9222.',
+        inheritOpt: 'Follow Primary Engine (Default)',
+        groupTrans: 'Translators (Fast & Keyless/Low-cost)',
+        groupLlm: 'LLM APIs (Natural Technical Prose)',
+        followPrefix: 'Inheriting primary: ',
+        ready: 'Ready',
+        primaryNotReady: 'Primary Not Ready',
+        pending: 'Setup Required',
+        unsaved: 'Unsaved',
+        keySaved: (m) => `Saved ${m}`,
+        keyClearing: 'Clears on save',
+        keyUnset: 'Not set',
+        keyOptional: 'Optional',
+        keyPlaceholder: 'Enter new API key (leave blank to keep saved)',
+        keyHintBase: 'Keys are isolated per provider + origin and never sent to other hosts.',
+        cacheBadge: (n) => `${n} cached`,
+        toastApplied: 'Applied',
+        toastSaved: 'Settings saved & synced',
+        toastCacheCleared: 'Local & page cache cleared',
+        toastLogsCleared: 'Logs cleared',
+        testing: 'Testing translation connection...',
+        testPass: (ms) => `Passed · ${ms}ms`,
+        testFail: (ms) => `Failed · ${ms}ms`,
+        emptyLogs: 'No translation logs yet. Activity appears here with latency and source → translated samples.',
+      };
+
+      document.documentElement.lang = IS_ZH ? 'zh-CN' : 'en';
+      document.title = T.brandTitle;
+      document.querySelectorAll('[data-i18n]').forEach((el) => {
+        const k = el.getAttribute('data-i18n');
+        if (k && typeof T[k] === 'string') el.textContent = T[k];
+      });
+      const keyInpInit = document.getElementById('apiKeyInput');
+      if (keyInpInit) keyInpInit.placeholder = T.keyPlaceholder;
+
+      const CHANNELS = IS_ZH ? [
         { id: 'primary', label: '主引擎', fieldLabel: '主引擎接口（全局默认，未单独配置的模块均使用此接口）' },
         { id: 'title', label: '标题', fieldLabel: '对话标题专用接口（默认跟随主引擎）' },
         { id: 'stepPlan', label: '步骤', fieldLabel: '步骤计划专用接口（默认跟随主引擎）' },
         { id: 'focus', label: '焦点', fieldLabel: '实时焦点 / 执行状态专用接口（默认跟随主引擎）' },
         { id: 'thought', label: '思考', fieldLabel: '思考过程与工具标题专用接口（默认跟随主引擎）' },
         { id: 'swarm', label: '蜂群', fieldLabel: '蜂群看板专用接口（默认跟随主引擎）' },
+      ] : [
+        { id: 'primary', label: 'Primary', fieldLabel: 'Primary engine (default for all modules unless overridden)' },
+        { id: 'title', label: 'Titles', fieldLabel: 'Conversation title engine (inherits primary by default)' },
+        { id: 'stepPlan', label: 'Steps', fieldLabel: 'Step plan engine (inherits primary by default)' },
+        { id: 'focus', label: 'Focus', fieldLabel: 'Live focus / status engine (inherits primary by default)' },
+        { id: 'thought', label: 'Thinking', fieldLabel: 'Thinking & tool summary engine (inherits primary by default)' },
+        { id: 'swarm', label: 'Swarm', fieldLabel: 'Swarm board engine (inherits primary by default)' },
       ];
 
       const state = {
@@ -900,14 +1082,14 @@
         if (cdp?.connected) {
           pill.classList.add('ok');
           const parts = [];
-          if (cdp.desktopCount > 0) parts.push(`主窗 ${cdp.desktopCount}`);
-          if (cdp.swarmCount > 0) parts.push(`蜂群 ${cdp.swarmCount}`);
-          pillText.textContent = `CDP 已连 · ${parts.join(' / ')}`;
+          if (cdp.desktopCount > 0) parts.push(T.cdpDesktop(cdp.desktopCount));
+          if (cdp.swarmCount > 0) parts.push(T.cdpSwarm(cdp.swarmCount));
+          pillText.textContent = `${T.cdpConnectedPrefix}${parts.join(' / ')}`;
           banner.classList.remove('show');
         } else {
           pill.classList.add('warn');
-          pillText.textContent = 'CDP 未连接';
-          $('cdpBannerMsg').textContent = cdp?.lastError || '未检测到桌面端调试端口。请开启 AGY CDP Keeper 或以 --remote-debugging-port=9222 启动客户端。';
+          pillText.textContent = T.cdpDisconnected;
+          $('cdpBannerMsg').textContent = (IS_ZH && cdp?.lastError) ? cdp.lastError : T.cdpFallbackMsg;
           banner.classList.add('show');
         }
       }
@@ -966,14 +1148,14 @@
         if (isModule) {
           const opt = document.createElement('option');
           opt.value = 'inherit';
-          opt.textContent = '跟随主引擎（默认）';
+          opt.textContent = T.inheritOpt;
           sel.appendChild(opt);
         }
 
         const gTrans = document.createElement('optgroup');
-        gTrans.label = '传统翻译接口（快且省）';
+        gTrans.label = T.groupTrans;
         const gLlm = document.createElement('optgroup');
-        gLlm.label = '大模型接口（语境与术语更地道）';
+        gLlm.label = T.groupLlm;
 
         providers.forEach((p) => {
           const opt = document.createElement('option');
@@ -1003,18 +1185,18 @@
         if (isInherit) {
           const pSpec = getProviderSpec(cfg.primary.provider);
           const pModel = cfg.primary.model ? ` · ${cfg.primary.model}` : '';
-          $('providerDesc').textContent = `当前跟随主引擎：${pSpec ? pSpec.name : cfg.primary.provider}${pModel}`;
-          readyBadge.textContent = cfg.primary.ready ? '已就绪' : '主引擎未就绪';
+          $('providerDesc').textContent = `${T.followPrefix}${pSpec ? pSpec.name : cfg.primary.provider}${pModel}`;
+          readyBadge.textContent = cfg.primary.ready ? T.ready : T.primaryNotReady;
           readyBadge.style.color = cfg.primary.ready ? 'var(--ok)' : 'var(--warn)';
         } else if (spec) {
-          $('providerDesc').textContent = spec.desc || '';
+          $('providerDesc').textContent = IS_ZH ? (spec.desc || '') : '';
           const srvCh = getServerChannel(state.activeChannel);
           const sameAsSaved = srvCh && srvCh.provider === d.provider;
           if (sameAsSaved) {
-            readyBadge.textContent = srvCh.ready ? '已就绪' : (srvCh.readyReason || '待配置');
+            readyBadge.textContent = srvCh.ready ? T.ready : (IS_ZH ? (srvCh.readyReason || T.pending) : T.pending);
             readyBadge.style.color = srvCh.ready ? 'var(--ok)' : 'var(--warn)';
           } else {
-            readyBadge.textContent = '未保存';
+            readyBadge.textContent = T.unsaved;
             readyBadge.style.color = 'var(--muted)';
           }
         }
@@ -1055,21 +1237,21 @@
           const masked = slot ? (cfg.savedKeySlots?.[slot] || '') : '';
           const cleared = d.apiKey === '';
           if (masked && !cleared) {
-            $('savedKeyState').textContent = `已存 ${masked}`;
+            $('savedKeyState').textContent = T.keySaved(masked);
             $('savedKeyState').style.color = 'var(--ok)';
             $('btnClearKey').classList.remove('hidden');
           } else if (cleared) {
-            $('savedKeyState').textContent = '保存后清除';
+            $('savedKeyState').textContent = T.keyClearing;
             $('savedKeyState').style.color = 'var(--warn)';
             $('btnClearKey').classList.add('hidden');
           } else {
-            $('savedKeyState').textContent = spec.requiresApiKey ? '未保存' : '可选';
+            $('savedKeyState').textContent = spec.requiresApiKey ? T.keyUnset : T.keyOptional;
             $('savedKeyState').style.color = 'var(--muted)';
             $('btnClearKey').classList.add('hidden');
           }
-          $('apiKeyHint').textContent = spec.keyOptionalHint
-            ? `${spec.keyOptionalHint}；密钥按服务商与域名隔离保存。`
-            : '密钥按服务商与域名隔离保存，切换地址绝不跨站复用。';
+          $('apiKeyHint').textContent = (IS_ZH && spec.keyOptionalHint)
+            ? `${spec.keyOptionalHint}；${T.keyHintBase}`
+            : T.keyHintBase;
         }
 
         const showModel = Boolean(spec?.supportsModel);
@@ -1133,7 +1315,7 @@
         $('proxyUrlInput').value = cfg.proxyUrl || '';
         $('proxyUrlWrap').classList.toggle('hidden', cfg.proxyMode !== 'custom');
         $('cdpPortInput').value = cfg.cdpPortOverride > 0 ? String(cfg.cdpPortOverride) : '';
-        $('cacheCountBadge').textContent = `已缓存 ${d.cacheSize || 0} 条`;
+        $('cacheCountBadge').textContent = T.cacheBadge(d.cacheSize || 0);
 
         renderChannelBar();
         renderChannelForm();
@@ -1156,7 +1338,7 @@
           state.data.config = res.config;
           state.data.cdp = res.cdp;
           renderAll();
-          showToast('已即时生效');
+          showToast(T.toastApplied);
         } catch (err) {
           showToast(`保存失败：${err.message}`);
           await loadState();
@@ -1191,12 +1373,12 @@
       }
 
       const KIND_LABELS = {
-        thought: '思考过程',
-        step_plan: '步骤计划',
-        focus: '实时焦点',
-        tool_title: '工具标题',
-        title: '对话标题',
-        swarm: '蜂群看板',
+        thought: T.kindThought,
+        step_plan: T.kindStepPlan,
+        focus: T.kindFocus,
+        tool_title: T.kindToolTitle,
+        title: T.kindTitle,
+        swarm: T.kindSwarm,
       };
 
       function esc(s) {
@@ -1206,7 +1388,7 @@
       function renderLogs(list) {
         const wrap = $('logList');
         if (!list.length) {
-          wrap.innerHTML = '<div class="empty-box">暂无翻译记录。在桌面端触发步骤、思考或蜂群后会自动记录耗时与对照样本。</div>';
+          wrap.innerHTML = `<div class="empty-box">${esc(T.emptyLogs)}</div>`;
           return;
         }
         wrap.innerHTML = list.map((item) => {
@@ -1305,7 +1487,7 @@
       $('btnFetchModels').addEventListener('click', async () => {
         const btn = $('btnFetchModels');
         btn.disabled = true;
-        btn.textContent = '拉取中...';
+        btn.textContent = T.fetching;
         try {
           const res = await api('/api/models', {
             method: 'POST',
@@ -1313,12 +1495,12 @@
           });
           state.fetchedModels = res.models || [];
           renderChannelForm();
-          showToast(state.fetchedModels.length ? `已获取 ${state.fetchedModels.length} 个模型` : '未返回可用模型');
+          showToast(state.fetchedModels.length ? (IS_ZH ? `已获取 ${state.fetchedModels.length} 个模型` : `Loaded ${state.fetchedModels.length} models`) : (IS_ZH ? '未返回可用模型' : 'No models returned'));
         } catch (err) {
-          showToast(`拉取失败：${err.message}`);
+          showToast(`${IS_ZH ? '拉取失败：' : 'Fetch failed: '}${err.message}`);
         } finally {
           btn.disabled = false;
-          btn.textContent = '获取可用模型';
+          btn.textContent = T.btnFetchModels;
         }
       });
 
@@ -1335,7 +1517,7 @@
           syncDraftFromServer(res.config);
           $('apiKeyInput').value = '';
           renderAll();
-          showToast('配置已保存并同步');
+          showToast(T.toastSaved);
         } catch (err) {
           showToast(`保存失败：${err.message}`);
         } finally {
@@ -1348,7 +1530,7 @@
         const box = $('testBox');
         btn.disabled = true;
         box.className = 'test-box show';
-        $('testMeta').textContent = '正在测试翻译连接...';
+        $('testMeta').textContent = T.testing;
         $('testSample').textContent = '';
         try {
           const res = await api('/api/test', {
@@ -1357,11 +1539,11 @@
           });
           box.className = `test-box show ${res.ok ? 'ok' : 'err'}`;
           if (res.ok) {
-            $('testMeta').textContent = `测试通过 · 耗时 ${res.latencyMs}ms`;
+            $('testMeta').textContent = T.testPass(res.latencyMs);
             $('testSample').textContent = `${res.sampleSrc} → ${res.sampleDst}`;
           } else {
-            $('testMeta').textContent = `测试失败 · ${res.latencyMs}ms`;
-            $('testSample').textContent = res.message || '未知错误';
+            $('testMeta').textContent = T.testFail(res.latencyMs);
+            $('testSample').textContent = res.message || 'Unknown error';
           }
         } catch (err) {
           box.className = 'test-box show err';
@@ -1389,8 +1571,8 @@
         try {
           const res = await api('/api/cache/clear', { method: 'POST' });
           state.data.cacheSize = res.cacheSize || 0;
-          $('cacheCountBadge').textContent = `已缓存 ${state.data.cacheSize} 条`;
-          showToast('已清空本地与页面缓存');
+          $('cacheCountBadge').textContent = T.cacheBadge(state.data.cacheSize);
+          showToast(T.toastCacheCleared);
         } catch (err) {
           showToast(`清空失败：${err.message}`);
         }
@@ -1415,7 +1597,7 @@
       $('btnClearLogs').addEventListener('click', async () => {
         await api('/api/logs/clear', { method: 'POST' });
         renderLogs([]);
-        showToast('日志已清空');
+        showToast(T.toastLogsCleared);
       });
 
       loadState();
@@ -1426,7 +1608,7 @@
             state.data.cdp = data.cdp;
             state.data.cacheSize = data.cacheSize;
             renderCdpStatus(data.cdp);
-            $('cacheCountBadge').textContent = `已缓存 ${data.cacheSize || 0} 条`;
+            $('cacheCountBadge').textContent = T.cacheBadge(data.cacheSize || 0);
           }).catch(() => {});
         }
       }, 8000);
