@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="15" fill="#131722"/>
+  <rect x="2" y="2" width="60" height="60" rx="13" stroke="#2B354B" stroke-width="1.5"/>
+  <!-- 左侧：英文思考流抽象行与 A 字形 -->
+  <path d="M14 21H27" stroke="#64748B" stroke-width="2.6" stroke-linecap="round"/>
+  <path d="M14 28H23" stroke="#475569" stroke-width="2.4" stroke-linecap="round"/>
+  <path d="M16.5 45L21 33L25.5 45M18.2 41.2H23.8" stroke="#93C5FD" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 中间：原地置换双箭头 -->
+  <path d="M29 29H35M32.8 26.2L35.6 29L32.8 31.8" stroke="#38BDF8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M35 37H29M31.2 34.2L28.4 37L31.2 39.8" stroke="#818CF8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- 右侧：中文“文”字几何结构，表达原位直译 -->
+  <path d="M44.5 19.5V23.5M38.5 24H50.5M41 24.5C41.8 30.8 45.2 35.8 50.2 39M48 24.5C46.5 31.5 43.2 36.2 38.5 39.5" stroke="#E2E8F0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M39 45H50" stroke="#34D399" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

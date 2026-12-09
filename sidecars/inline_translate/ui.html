@@ -1,0 +1,1436 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AGY 原地实时翻译</title>
+  <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+  <style>
+    :root {
+      --bg: #111318;
+      --surface: #181b22;
+      --surface-2: #20242e;
+      --border: #2a2f3d;
+      --border-hover: #3c4459;
+      --text: #eef1f7;
+      --muted: #939cb0;
+      --accent: #38bdf8;
+      --accent-strong: #0284c7;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --ok: #34d399;
+      --ok-soft: rgba(52, 211, 153, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --err: #f87171;
+      --err-soft: rgba(248, 113, 113, 0.14);
+      --radius: 12px;
+      --radius-sm: 8px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #f4f6f9;
+        --surface: #ffffff;
+        --surface-2: #eef2f7;
+        --border: #dce2eb;
+        --border-hover: #c1cad8;
+        --text: #141824;
+        --muted: #5a6477;
+        --accent: #0284c7;
+        --accent-strong: #0369a1;
+        --accent-soft: rgba(2, 132, 199, 0.10);
+        --ok: #15803d;
+        --ok-soft: rgba(21, 128, 61, 0.10);
+        --warn: #b45309;
+        --warn-soft: rgba(180, 83, 9, 0.10);
+        --err: #dc2626;
+        --err-soft: rgba(220, 38, 38, 0.10);
+      }
+    }
+
+    * { box-sizing: border-box; }
+    ::selection { background: var(--accent-soft); color: var(--text); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--border-hover); }
+
+    body {
+      margin: 0;
+      padding: 14px 14px 44px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 13px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .icon-defs { position: absolute; width: 0; height: 0; overflow: hidden; pointer-events: none; }
+    .ic {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    /* 顶栏 */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .brand-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+    .brand-text h1 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+    .brand-text .sub {
+      font-size: 11px;
+      color: var(--muted);
+      line-height: 1.3;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      white-space: nowrap;
+      cursor: pointer;
+      transition: border-color 140ms ease, color 140ms ease;
+    }
+    .status-pill:hover { border-color: var(--border-hover); color: var(--text); }
+    .status-pill.ok { color: var(--ok); border-color: rgba(52, 211, 153, 0.35); background: var(--ok-soft); }
+    .status-pill.warn { color: var(--warn); border-color: rgba(245, 158, 11, 0.35); background: var(--warn-soft); }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* 顶层标签栏 */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 3px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 140ms ease, color 140ms ease;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active {
+      background: var(--surface-2);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* 提示条 */
+    .banner {
+      display: none;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: var(--warn-soft);
+      color: var(--text);
+      font-size: 12px;
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+    .banner.show { display: block; }
+    .banner-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .banner-title { font-weight: 600; color: var(--warn); margin-bottom: 2px; }
+
+    /* 分组容器 */
+    .section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 13px;
+      margin-bottom: 12px;
+    }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .section-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .section-hint {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* 目标语言独立行 */
+    .inline-setting-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 2px 0 10px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--border);
+    }
+    .inline-setting-row .select {
+      width: auto;
+      min-width: 116px;
+      padding: 5px 9px;
+      font-size: 12.2px;
+    }
+
+    /* 开关行 */
+    .toggle-list {
+      display: flex;
+      flex-direction: column;
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 9px 0;
+      border-top: 1px solid var(--border);
+    }
+    .toggle-row:first-child { border-top: none; padding-top: 4px; }
+    .toggle-row:last-child { padding-bottom: 2px; }
+    .toggle-row.sub-row {
+      border-top: 1px dashed var(--border);
+      padding: 8px 0 9px 12px;
+    }
+    .toggle-row.sub-row.dimmed {
+      opacity: 0.5;
+    }
+    .toggle-info { min-width: 0; }
+    .toggle-label {
+      font-size: 12.8px;
+      font-weight: 500;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .toggle-desc {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 1px;
+      line-height: 1.45;
+    }
+    .mini-tag {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      font-weight: 500;
+    }
+
+    /* Switch */
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 36px;
+      height: 20px;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      transition: background 150ms ease, border-color 150ms ease;
+    }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      left: 2px;
+      top: 2px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), background 150ms ease;
+    }
+    .switch input:checked + .slider {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+    }
+    .switch input:checked + .slider::before {
+      transform: translateX(16px);
+      background: #ffffff;
+    }
+    .switch input:focus-visible + .slider {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* 通道切换药丸网格（主引擎 + 5 模块） */
+    .channel-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+    .ch-pill {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11.8px;
+      font-weight: 500;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+    }
+    .ch-pill:hover { border-color: var(--border-hover); color: var(--text); }
+    .ch-pill.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .ch-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      display: none;
+    }
+    .ch-pill.custom .ch-dot { display: inline-block; }
+
+    /* 表单控件 */
+    .field { margin-bottom: 10px; }
+    .field:last-child { margin-bottom: 0; }
+    .field-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.8px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    .input, .select {
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 140ms ease;
+    }
+    .input:focus, .select:focus { border-color: var(--accent); }
+    .input.mono { font-family: var(--mono); font-size: 12px; }
+    .input-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .input-row .input { flex: 1; min-width: 0; }
+
+    /* 预设胶囊 */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 4px;
+    }
+    .chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+    }
+    .chip:hover { border-color: var(--border-hover); color: var(--text); }
+    .chip.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    /* 按钮 */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: border-color 140ms ease, background 140ms ease, opacity 140ms ease;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--border-hover); }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn.primary {
+      background: var(--accent-strong);
+      border-color: var(--accent-strong);
+      color: #ffffff;
+    }
+    .btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+    .btn.ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--muted);
+      padding: 4px 9px;
+      font-size: 11.5px;
+    }
+    .btn.ghost:hover:not(:disabled) { color: var(--text); border-color: var(--border-hover); }
+    .btn-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    /* 测试结果回执 */
+    .test-box {
+      display: none;
+      margin-top: 10px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 12px;
+      line-height: 1.5;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .test-box.show { display: block; }
+    .test-box.ok { border-color: rgba(52, 211, 153, 0.35); background: var(--ok-soft); }
+    .test-box.err { border-color: rgba(248, 113, 113, 0.35); background: var(--err-soft); }
+    .test-meta { font-weight: 600; margin-bottom: 3px; font-variant-numeric: tabular-nums; }
+    .test-sample { font-size: 11.5px; color: var(--muted); word-break: break-word; }
+
+    /* 折叠高级区 */
+    details.adv {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 13px;
+    }
+    details.adv summary {
+      cursor: pointer;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.adv summary::-webkit-details-marker { display: none; }
+    .adv-body { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border); }
+
+    /* 日志列表 */
+    .log-toolbar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .log-toolbar .select { width: auto; flex: 1; min-width: 100px; padding: 5px 8px; font-size: 12px; }
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .log-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 11px;
+      font-size: 12px;
+    }
+    .log-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+    .log-badges { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .badge {
+      font-size: 10.5px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--muted);
+    }
+    .badge.ok { color: var(--ok); border-color: rgba(52, 211, 153, 0.35); background: var(--ok-soft); }
+    .badge.err { color: var(--err); border-color: rgba(248, 113, 113, 0.35); background: var(--err-soft); }
+    .log-time { font-size: 11px; color: var(--muted); }
+    .log-pair {
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--muted);
+      word-break: break-word;
+    }
+    .log-pair strong { color: var(--text); font-weight: 500; }
+    .log-err { color: var(--err); font-size: 11.5px; margin-top: 3px; word-break: break-word; }
+    .empty-box {
+      text-align: center;
+      padding: 28px 14px;
+      color: var(--muted);
+      font-size: 12.5px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 14px;
+      transform: translateX(-50%) translateY(10px);
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border-hover);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 160ms ease, transform 160ms ease;
+      z-index: 99;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+    .help-text { font-size: 11.3px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+  </style>
+</head>
+<body>
+  <svg class="icon-defs" aria-hidden="true">
+    <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></symbol>
+    <symbol id="i-log" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></symbol>
+    <symbol id="i-zap" viewBox="0 0 24 24"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+  </svg>
+
+  <header class="header">
+    <div class="brand">
+      <img class="brand-logo" src="/logo.svg" alt="" />
+      <div class="brand-text">
+        <h1>AGY 原地实时翻译</h1>
+        <div class="sub">思考 · 步骤 · 状态 · 标题 · 蜂群</div>
+      </div>
+    </div>
+    <button id="cdpPill" type="button" class="status-pill" title="点击重新扫描本机 CDP 端口">
+      <span class="dot"></span>
+      <span id="cdpPillText">检测中...</span>
+    </button>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="config" type="button">
+      <svg class="ic"><use href="#i-sliders"/></svg>
+      <span>配置</span>
+    </button>
+    <button class="tab-btn" data-tab="logs" type="button">
+      <svg class="ic"><use href="#i-log"/></svg>
+      <span>翻译日志</span>
+    </button>
+  </nav>
+
+  <!-- CDP 未就绪提醒 -->
+  <div id="cdpBanner" class="banner">
+    <div class="banner-row">
+      <div>
+        <div class="banner-title">尚未检测到桌面端 CDP 调试端口</div>
+        <div id="cdpBannerMsg">原地注入主界面需要客户端开启本地 CDP 端口。若已安装 AGY CDP Keeper 请确认其已生效，或在下方高级设置中填写端口。</div>
+      </div>
+      <button id="btnReconnect" class="btn ghost" type="button">重连</button>
+    </div>
+  </div>
+
+  <!-- 配置页 -->
+  <main id="viewConfig">
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">语言与翻译范围</h2>
+        <span class="section-hint">除标题外均不改原始数据</span>
+      </div>
+
+      <div class="inline-setting-row">
+        <div class="toggle-info">
+          <div class="toggle-label">目标翻译语言</div>
+          <div class="toggle-desc">切换语言后会自动刷新当前界面译文。</div>
+        </div>
+        <select id="targetLang" class="select" aria-label="目标翻译语言"></select>
+      </div>
+
+      <div class="toggle-list">
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-label">
+              <span>自动翻译新对话标题</span>
+              <span id="smartTitleHint" class="mini-tag hidden">已装 Smart Title</span>
+            </div>
+            <div class="toggle-desc">直接更新开启后新建的英文标题（关闭插件后已翻译标题仍保留），手改后自动锁定。</div>
+          </div>
+          <label class="switch"><input id="tgTitle" type="checkbox" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-label">步骤计划实时翻译</div>
+            <div class="toggle-desc">原地翻译对话视图中的英文步骤计划列表与折叠胶囊。</div>
+          </div>
+          <label class="switch"><input id="tgStepPlan" type="checkbox" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-label">实时焦点 / 执行状态翻译</div>
+            <div class="toggle-desc">实时翻译 Agent 当前运行的英文活动状态文案。</div>
+          </div>
+          <label class="switch"><input id="tgFocus" type="checkbox" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-label">思考过程与工具标题实时翻译</div>
+            <div class="toggle-desc">翻译思考内容、思考栏标题与步骤/工具折叠标题；双击切换原文/译文，代码与命令输出永不翻译。</div>
+          </div>
+          <label class="switch"><input id="tgThought" type="checkbox" /><span class="slider"></span></label>
+        </div>
+
+        <div id="rowPretranslate" class="toggle-row sub-row">
+          <div class="toggle-info">
+            <div class="toggle-label">思考折叠时也在后台预翻译</div>
+            <div class="toggle-desc">后台提前翻译当前对话的思考段落写入缓存，点开瞬间出中文；使用付费大模型时可按需关闭。</div>
+          </div>
+          <label class="switch"><input id="tgThoughtPre" type="checkbox" /><span class="slider"></span></label>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <div class="toggle-label">蜂群看板实时翻译</div>
+            <div class="toggle-desc">打开 Swarm 蜂群面板时原地翻译标题、目标、概览与协作板消息（原始 JSON 除外）。</div>
+          </div>
+          <label class="switch"><input id="tgSwarm" type="checkbox" /><span class="slider"></span></label>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2 class="section-title">翻译接口与大模型配置</h2>
+        <span class="section-hint">各模块默认跟随主引擎</span>
+      </div>
+
+      <div id="channelBar" class="channel-bar" role="tablist"></div>
+
+      <div class="field">
+        <label class="field-label" for="providerSelect">
+          <span id="providerFieldLabel">接口类型</span>
+          <span id="channelReadyBadge" style="font-size:11px;"></span>
+        </label>
+        <select id="providerSelect" class="select"></select>
+        <div id="providerDesc" class="help-text"></div>
+      </div>
+
+      <div id="presetsWrap" class="field hidden">
+        <div class="field-label"><span>常用预设</span></div>
+        <div id="presetChips" class="chips"></div>
+      </div>
+
+      <div id="baseUrlWrap" class="field hidden">
+        <label class="field-label" for="baseUrlInput"><span>Base URL</span></label>
+        <input id="baseUrlInput" class="input mono" type="text" placeholder="https://api.deepseek.com/v1" />
+      </div>
+
+      <div id="apiKeyWrap" class="field hidden">
+        <label class="field-label" for="apiKeyInput">
+          <span>API Key</span>
+          <span id="savedKeyState" style="font-family:var(--mono);font-size:11px;"></span>
+        </label>
+        <div class="input-row">
+          <input id="apiKeyInput" class="input mono" type="password" autocomplete="off" placeholder="输入新的 API Key（留空保持已存密钥）" />
+          <button id="btnClearKey" class="btn ghost hidden" type="button">清除</button>
+        </div>
+        <div id="apiKeyHint" class="help-text">密钥按服务商与域名隔离保存，切换地址时绝不跨站复用。</div>
+      </div>
+
+      <div id="modelWrap" class="field hidden">
+        <label class="field-label" for="modelInput">
+          <span>模型 ID</span>
+          <button id="btnFetchModels" class="btn ghost hidden" type="button">获取可用模型</button>
+        </label>
+        <input id="modelInput" class="input mono" type="text" placeholder="例如 deepseek-chat" />
+        <div id="modelChips" class="chips hidden"></div>
+      </div>
+
+      <div class="btn-row">
+        <button id="btnSave" class="btn primary" type="button">
+          <svg class="ic"><use href="#i-check"/></svg>
+          <span>保存配置</span>
+        </button>
+        <button id="btnTest" class="btn" type="button">
+          <svg class="ic"><use href="#i-zap"/></svg>
+          <span>立即测试</span>
+        </button>
+      </div>
+
+      <div id="testBox" class="test-box">
+        <div id="testMeta" class="test-meta"></div>
+        <div id="testSample" class="test-sample"></div>
+      </div>
+    </section>
+
+    <details class="adv">
+      <summary>
+        <span>网络代理、CDP 端口与缓存</span>
+        <span id="cacheCountBadge" class="section-hint" style="font-variant-numeric:tabular-nums;"></span>
+      </summary>
+      <div class="adv-body">
+        <div class="field">
+          <label class="field-label" for="proxyModeSelect"><span>网络代理模式</span></label>
+          <select id="proxyModeSelect" class="select">
+            <option value="auto">自动（遵循系统代理与环境变量，推荐）</option>
+            <option value="direct">直连（跳过所有代理）</option>
+            <option value="custom">自定义代理地址</option>
+          </select>
+        </div>
+        <div id="proxyUrlWrap" class="field hidden">
+          <label class="field-label" for="proxyUrlInput"><span>自定义代理地址</span></label>
+          <input id="proxyUrlInput" class="input mono" type="text" placeholder="http://127.0.0.1:7897" />
+        </div>
+        <div class="field">
+          <label class="field-label" for="cdpPortInput"><span>手动指定 CDP 端口（留空则自动探测）</span></label>
+          <input id="cdpPortInput" class="input mono" type="number" min="0" max="65535" placeholder="自动探测 DevToolsActivePort / 9222" />
+        </div>
+        <div class="btn-row" style="margin-top:8px;">
+          <button id="btnSaveAdv" class="btn" type="button">保存高级项</button>
+          <button id="btnClearCache" class="btn ghost" type="button">
+            <svg class="ic"><use href="#i-trash"/></svg>
+            <span>清空翻译缓存</span>
+          </button>
+        </div>
+      </div>
+    </details>
+  </main>
+
+  <!-- 日志页 -->
+  <main id="viewLogs" class="hidden">
+    <div class="log-toolbar">
+      <select id="logModuleFilter" class="select">
+        <option value="">全部模块</option>
+        <option value="thought">思考过程</option>
+        <option value="step_plan">步骤计划</option>
+        <option value="focus">实时焦点</option>
+        <option value="tool_title">工具标题</option>
+        <option value="title">对话标题</option>
+        <option value="swarm">蜂群看板</option>
+      </select>
+      <select id="logStatusFilter" class="select">
+        <option value="">全部状态</option>
+        <option value="ok">成功</option>
+        <option value="error">报错</option>
+      </select>
+      <button id="btnRefreshLogs" class="btn" type="button" title="刷新日志">
+        <svg class="ic"><use href="#i-refresh"/></svg>
+      </button>
+      <button id="btnClearLogs" class="btn ghost" type="button" title="清空日志">
+        <svg class="ic"><use href="#i-trash"/></svg>
+      </button>
+    </div>
+    <div id="logList" class="log-list"></div>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    (() => {
+      const qs = new URLSearchParams(window.location.search);
+      const UI_TOKEN = qs.get('token') || '';
+
+      const CHANNELS = [
+        { id: 'primary', label: '主引擎', fieldLabel: '主引擎接口（全局默认，未单独配置的模块均使用此接口）' },
+        { id: 'title', label: '标题', fieldLabel: '对话标题专用接口（默认跟随主引擎）' },
+        { id: 'stepPlan', label: '步骤', fieldLabel: '步骤计划专用接口（默认跟随主引擎）' },
+        { id: 'focus', label: '焦点', fieldLabel: '实时焦点 / 执行状态专用接口（默认跟随主引擎）' },
+        { id: 'thought', label: '思考', fieldLabel: '思考过程与工具标题专用接口（默认跟随主引擎）' },
+        { id: 'swarm', label: '蜂群', fieldLabel: '蜂群看板专用接口（默认跟随主引擎）' },
+      ];
+
+      const state = {
+        data: null,
+        activeTab: 'config',
+        activeChannel: 'primary',
+        draft: {},
+        fetchedModels: [],
+      };
+
+      const $ = (id) => document.getElementById(id);
+
+      function showToast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove('show'), 2200);
+      }
+
+      async function api(path, opts = {}) {
+        const headers = { ...(opts.headers || {}) };
+        if (UI_TOKEN) headers['X-Sidecar-Token'] = UI_TOKEN;
+        if (opts.body && !headers['Content-Type']) headers['Content-Type'] = 'application/json';
+        const res = await fetch(path, { ...opts, headers });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        return data;
+      }
+
+      function getProviderSpec(id) {
+        return (state.data?.config?.providers || []).find((p) => p.id === id) || null;
+      }
+
+      function getServerChannel(id) {
+        const cfg = state.data?.config;
+        if (!cfg) return null;
+        return id === 'primary' ? cfg.primary : cfg.channels?.[id];
+      }
+
+      function currentDraft() {
+        return state.draft[state.activeChannel];
+      }
+
+      function resolveOriginSlot(provider, baseUrl) {
+        const spec = getProviderSpec(provider);
+        if (!spec) return '';
+        const raw = (baseUrl || '').trim() || spec.defaultBaseUrl;
+        try {
+          const u = new URL(raw);
+          return `${spec.id}|${u.protocol}//${u.host.toLowerCase()}`;
+        } catch {
+          return '';
+        }
+      }
+
+      function renderCdpStatus(cdp) {
+        const pill = $('cdpPill');
+        const pillText = $('cdpPillText');
+        const banner = $('cdpBanner');
+        pill.classList.remove('ok', 'warn');
+
+        if (cdp?.connected) {
+          pill.classList.add('ok');
+          const parts = [];
+          if (cdp.desktopCount > 0) parts.push(`主窗 ${cdp.desktopCount}`);
+          if (cdp.swarmCount > 0) parts.push(`蜂群 ${cdp.swarmCount}`);
+          pillText.textContent = `CDP 已连 · ${parts.join(' / ')}`;
+          banner.classList.remove('show');
+        } else {
+          pill.classList.add('warn');
+          pillText.textContent = 'CDP 未连接';
+          $('cdpBannerMsg').textContent = cdp?.lastError || '未检测到桌面端调试端口。请开启 AGY CDP Keeper 或以 --remote-debugging-port=9222 启动客户端。';
+          banner.classList.add('show');
+        }
+      }
+
+      function syncDraftFromServer(cfg) {
+        state.draft.primary = {
+          provider: cfg.primary.provider,
+          baseUrl: cfg.primary.baseUrl || '',
+          model: cfg.primary.model || '',
+          apiKey: undefined,
+        };
+        for (const ch of CHANNELS) {
+          if (ch.id === 'primary') continue;
+          const srv = cfg.channels?.[ch.id];
+          state.draft[ch.id] = {
+            provider: srv?.provider || 'inherit',
+            baseUrl: srv?.inheritsPrimary ? '' : (srv?.baseUrl || ''),
+            model: srv?.inheritsPrimary ? '' : (srv?.model || ''),
+            apiKey: undefined,
+          };
+        }
+      }
+
+      function renderChannelBar() {
+        const bar = $('channelBar');
+        bar.innerHTML = '';
+        CHANNELS.forEach((ch) => {
+          const srv = getServerChannel(ch.id);
+          const isCustom = ch.id !== 'primary' && srv && !srv.inheritsPrimary;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'ch-pill'
+            + (state.activeChannel === ch.id ? ' active' : '')
+            + (isCustom ? ' custom' : '');
+          btn.innerHTML = `<span class="ch-dot"></span><span>${ch.label}</span>`;
+          btn.title = isCustom ? `已单独指定：${srv.effectiveProvider}` : (ch.id === 'primary' ? '全局主引擎' : '当前跟随主引擎');
+          btn.addEventListener('click', () => {
+            state.activeChannel = ch.id;
+            state.fetchedModels = [];
+            $('apiKeyInput').value = '';
+            $('testBox').classList.remove('show');
+            renderChannelBar();
+            renderChannelForm();
+          });
+          bar.appendChild(btn);
+        });
+      }
+
+      function renderProviderSelect() {
+        const sel = $('providerSelect');
+        const providers = state.data?.config?.providers || [];
+        const isModule = state.activeChannel !== 'primary';
+        const d = currentDraft();
+
+        sel.innerHTML = '';
+        if (isModule) {
+          const opt = document.createElement('option');
+          opt.value = 'inherit';
+          opt.textContent = '跟随主引擎（默认）';
+          sel.appendChild(opt);
+        }
+
+        const gTrans = document.createElement('optgroup');
+        gTrans.label = '传统翻译接口（快且省）';
+        const gLlm = document.createElement('optgroup');
+        gLlm.label = '大模型接口（语境与术语更地道）';
+
+        providers.forEach((p) => {
+          const opt = document.createElement('option');
+          opt.value = p.id;
+          opt.textContent = p.name;
+          (p.group === 'llm' ? gLlm : gTrans).appendChild(opt);
+        });
+        sel.appendChild(gTrans);
+        sel.appendChild(gLlm);
+        sel.value = d.provider;
+      }
+
+      function renderChannelForm() {
+        const cfg = state.data?.config;
+        if (!cfg) return;
+        const chMeta = CHANNELS.find((c) => c.id === state.activeChannel) || CHANNELS[0];
+        const isModule = state.activeChannel !== 'primary';
+        const d = currentDraft();
+
+        $('providerFieldLabel').textContent = chMeta.fieldLabel;
+        renderProviderSelect();
+
+        const isInherit = isModule && d.provider === 'inherit';
+        const spec = isInherit ? null : getProviderSpec(d.provider);
+        const readyBadge = $('channelReadyBadge');
+
+        if (isInherit) {
+          const pSpec = getProviderSpec(cfg.primary.provider);
+          const pModel = cfg.primary.model ? ` · ${cfg.primary.model}` : '';
+          $('providerDesc').textContent = `当前跟随主引擎：${pSpec ? pSpec.name : cfg.primary.provider}${pModel}`;
+          readyBadge.textContent = cfg.primary.ready ? '已就绪' : '主引擎未就绪';
+          readyBadge.style.color = cfg.primary.ready ? 'var(--ok)' : 'var(--warn)';
+        } else if (spec) {
+          $('providerDesc').textContent = spec.desc || '';
+          const srvCh = getServerChannel(state.activeChannel);
+          const sameAsSaved = srvCh && srvCh.provider === d.provider;
+          if (sameAsSaved) {
+            readyBadge.textContent = srvCh.ready ? '已就绪' : (srvCh.readyReason || '待配置');
+            readyBadge.style.color = srvCh.ready ? 'var(--ok)' : 'var(--warn)';
+          } else {
+            readyBadge.textContent = '未保存';
+            readyBadge.style.color = 'var(--muted)';
+          }
+        }
+
+        const presets = spec?.presets || [];
+        $('presetsWrap').classList.toggle('hidden', !presets.length);
+        if (presets.length) {
+          const box = $('presetChips');
+          box.innerHTML = '';
+          presets.forEach((pr) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'chip' + ((d.baseUrl || '').replace(/\/+$/, '') === pr.baseUrl.replace(/\/+$/, '') ? ' active' : '');
+            btn.textContent = pr.label;
+            btn.addEventListener('click', () => {
+              d.baseUrl = pr.baseUrl;
+              d.model = pr.defaultModel;
+              d.apiKey = undefined;
+              $('apiKeyInput').value = '';
+              state.fetchedModels = [];
+              renderChannelForm();
+            });
+            box.appendChild(btn);
+          });
+        }
+
+        const showBase = Boolean(spec?.supportsBaseUrl);
+        $('baseUrlWrap').classList.toggle('hidden', !showBase);
+        if (showBase) {
+          $('baseUrlInput').value = d.baseUrl || spec.defaultBaseUrl || '';
+          $('baseUrlInput').placeholder = spec.defaultBaseUrl || '';
+        }
+
+        const showKey = Boolean(spec && (spec.requiresApiKey || spec.supportsBaseUrl));
+        $('apiKeyWrap').classList.toggle('hidden', !showKey);
+        if (showKey) {
+          const slot = resolveOriginSlot(d.provider, d.baseUrl);
+          const masked = slot ? (cfg.savedKeySlots?.[slot] || '') : '';
+          const cleared = d.apiKey === '';
+          if (masked && !cleared) {
+            $('savedKeyState').textContent = `已存 ${masked}`;
+            $('savedKeyState').style.color = 'var(--ok)';
+            $('btnClearKey').classList.remove('hidden');
+          } else if (cleared) {
+            $('savedKeyState').textContent = '保存后清除';
+            $('savedKeyState').style.color = 'var(--warn)';
+            $('btnClearKey').classList.add('hidden');
+          } else {
+            $('savedKeyState').textContent = spec.requiresApiKey ? '未保存' : '可选';
+            $('savedKeyState').style.color = 'var(--muted)';
+            $('btnClearKey').classList.add('hidden');
+          }
+          $('apiKeyHint').textContent = spec.keyOptionalHint
+            ? `${spec.keyOptionalHint}；密钥按服务商与域名隔离保存。`
+            : '密钥按服务商与域名隔离保存，切换地址绝不跨站复用。';
+        }
+
+        const showModel = Boolean(spec?.supportsModel);
+        $('modelWrap').classList.toggle('hidden', !showModel);
+        if (showModel) {
+          $('modelInput').value = d.model || spec.defaultModel || '';
+          $('modelInput').placeholder = spec.defaultModel || '输入模型 ID';
+          $('btnFetchModels').classList.toggle('hidden', !spec.supportsModelFetch);
+
+          const modelChoices = state.fetchedModels.length
+            ? state.fetchedModels.slice(0, 18)
+            : (spec.recommendedModels || []);
+          const chipsEl = $('modelChips');
+          chipsEl.classList.toggle('hidden', !modelChoices.length);
+          if (modelChoices.length) {
+            chipsEl.innerHTML = '';
+            modelChoices.forEach((m) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'chip' + (d.model === m ? ' active' : '');
+              btn.textContent = m;
+              btn.addEventListener('click', () => {
+                d.model = m;
+                $('modelInput').value = m;
+                renderChannelForm();
+              });
+              chipsEl.appendChild(btn);
+            });
+          }
+        }
+      }
+
+      function renderAll() {
+        const d = state.data;
+        if (!d) return;
+        const cfg = d.config;
+
+        renderCdpStatus(d.cdp);
+
+        const langSel = $('targetLang');
+        langSel.innerHTML = '';
+        (cfg.targetLanguages || []).forEach((item) => {
+          const opt = document.createElement('option');
+          opt.value = item.code;
+          opt.textContent = item.label;
+          langSel.appendChild(opt);
+        });
+        langSel.value = cfg.targetLang;
+
+        $('tgTitle').checked = Boolean(cfg.toggles.title);
+        $('tgStepPlan').checked = Boolean(cfg.toggles.stepPlan);
+        $('tgFocus').checked = Boolean(cfg.toggles.focus);
+        $('tgThought').checked = Boolean(cfg.toggles.thought);
+        $('tgThoughtPre').checked = Boolean(cfg.toggles.thoughtPretranslate);
+        $('tgThoughtPre').disabled = !cfg.toggles.thought;
+        $('rowPretranslate').classList.toggle('dimmed', !cfg.toggles.thought);
+        $('tgSwarm').checked = Boolean(cfg.toggles.swarm);
+        $('smartTitleHint').classList.toggle('hidden', !cfg.siblings?.hasSmartTitle);
+
+        $('proxyModeSelect').value = cfg.proxyMode || 'auto';
+        $('proxyUrlInput').value = cfg.proxyUrl || '';
+        $('proxyUrlWrap').classList.toggle('hidden', cfg.proxyMode !== 'custom');
+        $('cdpPortInput').value = cfg.cdpPortOverride > 0 ? String(cfg.cdpPortOverride) : '';
+        $('cacheCountBadge').textContent = `已缓存 ${d.cacheSize || 0} 条`;
+
+        renderChannelBar();
+        renderChannelForm();
+      }
+
+      async function loadState() {
+        try {
+          const data = await api('/api/state');
+          state.data = data;
+          syncDraftFromServer(data.config);
+          renderAll();
+        } catch (err) {
+          showToast(`读取状态失败：${err.message}`);
+        }
+      }
+
+      async function saveTogglesPatch(patch) {
+        try {
+          const res = await api('/api/config', { method: 'POST', body: JSON.stringify(patch) });
+          state.data.config = res.config;
+          state.data.cdp = res.cdp;
+          renderAll();
+          showToast('已即时生效');
+        } catch (err) {
+          showToast(`保存失败：${err.message}`);
+          await loadState();
+        }
+      }
+
+      function buildChannelPatchPayload() {
+        const ch = state.activeChannel;
+        const d = currentDraft();
+        const item = { provider: d.provider };
+        if (d.provider !== 'inherit') {
+          item.baseUrl = (d.baseUrl || '').trim();
+          item.model = (d.model || '').trim();
+          if (d.apiKey !== undefined) item.apiKey = d.apiKey;
+        }
+        if (ch === 'primary') return { primary: item };
+        return { channels: { [ch]: item } };
+      }
+
+      async function loadLogs() {
+        const mod = $('logModuleFilter').value;
+        const st = $('logStatusFilter').value;
+        const q = new URLSearchParams();
+        if (mod) q.set('module', mod);
+        if (st) q.set('status', st);
+        try {
+          const res = await api(`/api/logs?${q.toString()}`);
+          renderLogs(res.logs || []);
+        } catch (err) {
+          showToast(`加载日志失败：${err.message}`);
+        }
+      }
+
+      const KIND_LABELS = {
+        thought: '思考过程',
+        step_plan: '步骤计划',
+        focus: '实时焦点',
+        tool_title: '工具标题',
+        title: '对话标题',
+        swarm: '蜂群看板',
+      };
+
+      function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+      }
+
+      function renderLogs(list) {
+        const wrap = $('logList');
+        if (!list.length) {
+          wrap.innerHTML = '<div class="empty-box">暂无翻译记录。在桌面端触发步骤、思考或蜂群后会自动记录耗时与对照样本。</div>';
+          return;
+        }
+        wrap.innerHTML = list.map((item) => {
+          const time = item.ts ? new Date(item.ts).toLocaleTimeString('zh-CN', { hour12: false }) : '';
+          const statusCls = item.status === 'error' ? 'err' : 'ok';
+          const statusTxt = item.status === 'error' ? '失败' : (item.status === 'cache' ? '缓存' : `${item.translated}/${item.requested}`);
+          const kindLabel = KIND_LABELS[item.kind] || item.kind;
+          const engineTxt = item.model ? `${item.provider} · ${item.model}` : item.provider;
+          return `
+            <div class="log-item">
+              <div class="log-top">
+                <div class="log-badges">
+                  <span class="badge ${statusCls}">${esc(statusTxt)}</span>
+                  <span class="badge">${esc(kindLabel)}</span>
+                  <span class="badge">${esc(engineTxt)}</span>
+                  <span class="badge">${item.latencyMs}ms</span>
+                </div>
+                <span class="log-time">${esc(time)}</span>
+              </div>
+              ${item.sampleSrc ? `<div class="log-pair">${esc(item.sampleSrc)}<br/><strong>→ ${esc(item.sampleDst || '（无译文）')}</strong></div>` : ''}
+              ${item.error ? `<div class="log-err">${esc(item.error)}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      // ---- 事件绑定 ----
+
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeTab = btn.dataset.tab;
+          document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b === btn));
+          $('viewConfig').classList.toggle('hidden', state.activeTab !== 'config');
+          $('viewLogs').classList.toggle('hidden', state.activeTab !== 'logs');
+          if (state.activeTab === 'logs') loadLogs();
+        });
+      });
+
+      const bindToggle = (id, key) => {
+        $(id).addEventListener('change', (ev) => {
+          saveTogglesPatch({ toggles: { [key]: ev.target.checked } });
+        });
+      };
+      bindToggle('tgTitle', 'title');
+      bindToggle('tgStepPlan', 'stepPlan');
+      bindToggle('tgFocus', 'focus');
+      bindToggle('tgThought', 'thought');
+      bindToggle('tgThoughtPre', 'thoughtPretranslate');
+      bindToggle('tgSwarm', 'swarm');
+
+      $('targetLang').addEventListener('change', (ev) => {
+        saveTogglesPatch({ targetLang: ev.target.value });
+      });
+
+      $('providerSelect').addEventListener('change', (ev) => {
+        const nextProvider = ev.target.value;
+        const d = currentDraft();
+        d.provider = nextProvider;
+        d.apiKey = undefined;
+        $('apiKeyInput').value = '';
+        state.fetchedModels = [];
+        if (nextProvider !== 'inherit') {
+          const prof = state.data?.config?.providerProfiles?.[nextProvider];
+          const spec = getProviderSpec(nextProvider);
+          d.baseUrl = prof?.baseUrl || spec?.defaultBaseUrl || '';
+          d.model = prof?.model || spec?.defaultModel || '';
+        } else {
+          d.baseUrl = '';
+          d.model = '';
+        }
+        renderChannelForm();
+      });
+
+      $('baseUrlInput').addEventListener('input', (ev) => {
+        const d = currentDraft();
+        d.baseUrl = ev.target.value;
+        d.apiKey = $('apiKeyInput').value.trim() || undefined;
+        renderChannelForm();
+      });
+
+      $('apiKeyInput').addEventListener('input', (ev) => {
+        const val = ev.target.value.trim();
+        currentDraft().apiKey = val ? val : undefined;
+      });
+
+      $('btnClearKey').addEventListener('click', () => {
+        $('apiKeyInput').value = '';
+        currentDraft().apiKey = '';
+        renderChannelForm();
+      });
+
+      $('modelInput').addEventListener('input', (ev) => {
+        currentDraft().model = ev.target.value;
+      });
+
+      $('btnFetchModels').addEventListener('click', async () => {
+        const btn = $('btnFetchModels');
+        btn.disabled = true;
+        btn.textContent = '拉取中...';
+        try {
+          const res = await api('/api/models', {
+            method: 'POST',
+            body: JSON.stringify({ channel: state.activeChannel, draft: buildChannelPatchPayload() }),
+          });
+          state.fetchedModels = res.models || [];
+          renderChannelForm();
+          showToast(state.fetchedModels.length ? `已获取 ${state.fetchedModels.length} 个模型` : '未返回可用模型');
+        } catch (err) {
+          showToast(`拉取失败：${err.message}`);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = '获取可用模型';
+        }
+      });
+
+      $('btnSave').addEventListener('click', async () => {
+        const btn = $('btnSave');
+        btn.disabled = true;
+        try {
+          const res = await api('/api/config', {
+            method: 'POST',
+            body: JSON.stringify(buildChannelPatchPayload()),
+          });
+          state.data.config = res.config;
+          state.data.cdp = res.cdp;
+          syncDraftFromServer(res.config);
+          $('apiKeyInput').value = '';
+          renderAll();
+          showToast('配置已保存并同步');
+        } catch (err) {
+          showToast(`保存失败：${err.message}`);
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      $('btnTest').addEventListener('click', async () => {
+        const btn = $('btnTest');
+        const box = $('testBox');
+        btn.disabled = true;
+        box.className = 'test-box show';
+        $('testMeta').textContent = '正在测试翻译连接...';
+        $('testSample').textContent = '';
+        try {
+          const res = await api('/api/test', {
+            method: 'POST',
+            body: JSON.stringify({ channel: state.activeChannel, draft: buildChannelPatchPayload() }),
+          });
+          box.className = `test-box show ${res.ok ? 'ok' : 'err'}`;
+          if (res.ok) {
+            $('testMeta').textContent = `测试通过 · 耗时 ${res.latencyMs}ms`;
+            $('testSample').textContent = `${res.sampleSrc} → ${res.sampleDst}`;
+          } else {
+            $('testMeta').textContent = `测试失败 · ${res.latencyMs}ms`;
+            $('testSample').textContent = res.message || '未知错误';
+          }
+        } catch (err) {
+          box.className = 'test-box show err';
+          $('testMeta').textContent = '请求异常';
+          $('testSample').textContent = err.message;
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      $('proxyModeSelect').addEventListener('change', (ev) => {
+        $('proxyUrlWrap').classList.toggle('hidden', ev.target.value !== 'custom');
+      });
+
+      $('btnSaveAdv').addEventListener('click', async () => {
+        const patch = {
+          proxyMode: $('proxyModeSelect').value,
+          proxyUrl: $('proxyUrlInput').value.trim(),
+          cdpPortOverride: Number.parseInt($('cdpPortInput').value || '0', 10) || 0,
+        };
+        await saveTogglesPatch(patch);
+      });
+
+      $('btnClearCache').addEventListener('click', async () => {
+        try {
+          const res = await api('/api/cache/clear', { method: 'POST' });
+          state.data.cacheSize = res.cacheSize || 0;
+          $('cacheCountBadge').textContent = `已缓存 ${state.data.cacheSize} 条`;
+          showToast('已清空本地与页面缓存');
+        } catch (err) {
+          showToast(`清空失败：${err.message}`);
+        }
+      });
+
+      const doReconnect = async () => {
+        try {
+          const res = await api('/api/cdp/reconnect', { method: 'POST' });
+          state.data.cdp = res.cdp;
+          renderCdpStatus(res.cdp);
+          showToast(res.cdp.connected ? `已连接本机 CDP (${res.cdp.port})` : '仍未检测到 CDP 端口');
+        } catch (err) {
+          showToast(`重连失败：${err.message}`);
+        }
+      };
+      $('cdpPill').addEventListener('click', doReconnect);
+      $('btnReconnect').addEventListener('click', doReconnect);
+
+      $('logModuleFilter').addEventListener('change', loadLogs);
+      $('logStatusFilter').addEventListener('change', loadLogs);
+      $('btnRefreshLogs').addEventListener('click', loadLogs);
+      $('btnClearLogs').addEventListener('click', async () => {
+        await api('/api/logs/clear', { method: 'POST' });
+        renderLogs([]);
+        showToast('日志已清空');
+      });
+
+      loadState();
+      setInterval(() => {
+        if (document.visibilityState === 'visible') {
+          api('/api/state').then((data) => {
+            if (!state.data) return;
+            state.data.cdp = data.cdp;
+            state.data.cacheSize = data.cacheSize;
+            renderCdpStatus(data.cdp);
+            $('cacheCountBadge').textContent = `已缓存 ${data.cacheSize || 0} 条`;
+          }).catch(() => {});
+        }
+      }, 8000);
+    })();
+  </script>
+</body>
+</html>

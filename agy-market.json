@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "pluginRoot": ".",
+  "categories": ["ui-themes", "agents-reasoning"],
+  "tags": [
+    "translate",
+    "inline-translate",
+    "thinking",
+    "steps",
+    "focus",
+    "swarm",
+    "title",
+    "chinese",
+    "i18n",
+    "cdp",
+    "sidecar"
+  ],
+  "platforms": ["win32", "darwin", "linux"],
+  "releaseAsset": "agy-inline-translate.tar.gz",
+  "preservePaths": []
+}

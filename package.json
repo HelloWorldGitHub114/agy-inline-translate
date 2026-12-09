@@ -1,0 +1,38 @@
+{
+  "name": "agy-inline-translate",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Inline real-time translator for Google Antigravity Desktop thinking traces, step plans, live focus status, new conversation titles, and Swarm boards.",
+  "author": "HelloWorldGitHub114 <https://github.com/HelloWorldGitHub114>",
+  "homepage": "https://github.com/HelloWorldGitHub114/agy-inline-translate",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/HelloWorldGitHub114/agy-inline-translate.git"
+  },
+  "bugs": {
+    "url": "https://github.com/HelloWorldGitHub114/agy-inline-translate/issues"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "antigravity",
+    "antigravity-plugin",
+    "translate",
+    "inline-translate",
+    "thinking",
+    "step-plan",
+    "swarm",
+    "chinese",
+    "sidecar",
+    "cdp"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "start:sidecar": "node sidecars/inline_translate/main.mjs",
+    "deploy:local": "node scripts/deploy-local.mjs",
+    "pack:release": "node scripts/pack-release.mjs"
+  }
+}
