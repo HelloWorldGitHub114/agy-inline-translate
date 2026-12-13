@@ -2,6 +2,14 @@
 
 All notable changes to **agy-inline-translate** are documented in this file.
 
+## [1.0.2] - 2026-12-13
+
+### Fixed
+- **Eliminated repeated per-second translations on live timer labels**:
+  - Excluded static host status labels with optional live timers (such as `Compacting`, `Compacting · 31s`, `Compacting · 1m 10s`, `Waiting for 4m timer, 59s remaining`, `Loading`, `Retrying`) so they remain untouched for static UI localization with zero repeated API calls or flickering translations.
+  - Added volatile time-suffix splitting (`splitVolatileTimeSuffix`) and in-flight request coalescing for dynamic inline statuses (e.g., `Using browser · ... (8s)` -> `(9s)` -> `(10s)`), translating the core text once and seamlessly preserving live ticking counters from local cache.
+  - Skipped digit-prefixed filenames (e.g., `390x844-full.png`) and dotted MCP server badges (e.g., `· magpie-memory`) in code/identifier detection.
+
 ## [1.0.1] - 2026-12-09
 
 ### Added
