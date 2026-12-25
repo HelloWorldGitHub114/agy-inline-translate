@@ -142,10 +142,13 @@ export function createSidecarRuntime({
     env,
   });
 
+  let listeningPort = 0;
+
   const cdpManager = new CdpBridgeManager({
     getConfig,
     translator,
     onActiveConversation: (cid) => thoughtPretranslate.setActiveConversation(cid),
+    getSelfPort: () => listeningPort,
     env,
   });
 
@@ -329,6 +332,8 @@ export function createSidecarRuntime({
         });
       });
 
+      const addr = server.address();
+      listeningPort = typeof addr === 'object' && addr ? addr.port : port;
       const cfg = getConfig();
       if (cfg.toggles.title && convClient.isConfigured()) {
         await titleSync.onToggleChanged(true);
@@ -337,8 +342,7 @@ export function createSidecarRuntime({
         cdpManager.start();
         thoughtPretranslate.start();
       }
-      const addr = server.address();
-      return { port: typeof addr === 'object' && addr ? addr.port : port };
+      return { port: listeningPort };
     },
     async stop({ restoreDom = true } = {}) {
       titleSync.stop();

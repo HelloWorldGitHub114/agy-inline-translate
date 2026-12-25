@@ -2,6 +2,11 @@
 
 All notable changes to **agy-inline-translate** are documented in this file.
 
+## [1.0.3] - 2026-12-25
+
+### Fixed
+- **Fixed false "CDP Offline" status when opening the plugin's own side pane**: `classifyCdpTarget()` now inspects parsed URL `protocol`, `hostname`, and `pathname` instead of substring-matching the full URL. Previously, opening the side pane appended `?tab=sidecar__agy-inline-translate...` to the main Antigravity window URL, causing the periodic CDP scanner to exclude the main window and close its session after a few seconds (and similarly prevented `?tab=sidecar__swarm...` from misclassifying the main window as a Swarm board).
+
 ## [1.0.2] - 2026-12-13
 
 ### Fixed
